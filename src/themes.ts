@@ -3,27 +3,32 @@ export interface Theme {
   label: string;
   colors: string[]; // index 1..7 used (0 unused)
   boardBg: string;
+  boardEdge: string;
   cell: string;
-  glow: string;
+  cellShine: string;
+  trayBg: string;
   text: string;
+  stroke: string;
   themeColor: string;
 }
 
+const PIECES = ["", "#ff5a7a", "#ff9a3c", "#ffcf33", "#2fd47a", "#33b5ff", "#7c6cff", "#d65cff"];
+
 export const THEMES: Theme[] = [
   {
-    name: "neon", label: "ネオン",
-    colors: ["", "#ff4d6d", "#ff9f1c", "#ffd60a", "#2ee59d", "#2dc7ff", "#7b83ff", "#c86cff"],
-    boardBg: "rgba(255,255,255,0.05)", cell: "rgba(255,255,255,0.07)", glow: "#ffffff", text: "#fff", themeColor: "#0b1020",
+    name: "pop", label: "ポップ", colors: PIECES,
+    boardBg: "#ffffff", boardEdge: "#ffffff", cell: "#eef1ff", cellShine: "rgba(255,255,255,0.9)",
+    trayBg: "rgba(255,255,255,0.55)", text: "#3b2a6b", stroke: "#ffffff", themeColor: "#ffd6f0",
   },
   {
-    name: "paper", label: "ペーパー",
-    colors: ["", "#ef476f", "#f78c6b", "#f2b705", "#06b88a", "#118ab2", "#5e60ce", "#b5179e"],
-    boardBg: "rgba(60,40,10,0.08)", cell: "rgba(60,40,10,0.08)", glow: "#ffffff", text: "#2b2118", themeColor: "#f4efe6",
+    name: "mint", label: "ミント", colors: ["", "#ff6b8b", "#ffa23d", "#ffd23f", "#17c58a", "#2aa7ff", "#6f7bff", "#c35cff"],
+    boardBg: "#fbfffd", boardEdge: "#ffffff", cell: "#e1f6ef", cellShine: "rgba(255,255,255,0.9)",
+    trayBg: "rgba(255,255,255,0.55)", text: "#0e4a52", stroke: "#ffffff", themeColor: "#c8fff0",
   },
   {
-    name: "aurora", label: "オーロラ",
-    colors: ["", "#ff7eb6", "#ffb86b", "#f9f871", "#5af78e", "#57c7ff", "#8aa2ff", "#d79bff"],
-    boardBg: "rgba(180,255,240,0.06)", cell: "rgba(180,255,240,0.08)", glow: "#eaffff", text: "#eafffb", themeColor: "#04151f",
+    name: "night", label: "ナイト", colors: ["", "#ff6f91", "#ffa94d", "#ffe156", "#4be38f", "#4cc3ff", "#8e86ff", "#e07bff"],
+    boardBg: "#3a2a7a", boardEdge: "#5b46b8", cell: "#2f2166", cellShine: "rgba(255,255,255,0.08)",
+    trayBg: "rgba(255,255,255,0.1)", text: "#ffffff", stroke: "#2a1a5c", themeColor: "#2b1055",
   },
 ];
 
