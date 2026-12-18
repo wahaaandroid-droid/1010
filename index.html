@@ -1,15 +1,38 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="neon">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
-    />
-    <title>1010! パズル</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1020" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>1010! ブロックパズル</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1020'/%3E%3Crect x='5' y='5' width='10' height='10' rx='2' fill='%23ff4d6d'/%3E%3Crect x='17' y='5' width='10' height='10' rx='2' fill='%232dc7ff'/%3E%3Crect x='5' y='17' width='10' height='10' rx='2' fill='%23ffd60a'/%3E%3Crect x='17' y='17' width='10' height='10' rx='2' fill='%232ee59d'/%3E%3C/svg%3E" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <div id="app">
+      <header>
+        <div class="card"><span class="lbl">SCORE</span><b id="score">0</b></div>
+        <div class="card"><span class="lbl">BEST</span><b id="best">0</b></div>
+        <div class="tools">
+          <button id="undo" aria-label="ひとつ戻す" title="ひとつ戻す (Z)">
+            <svg viewBox="0 0 24 24"><path d="M9 7H5V3M5 7a8 8 0 1 1-1.5 8" /></svg><i id="undoN">3</i>
+          </button>
+          <button id="theme" aria-label="テーマ変更" title="テーマ変更">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M12 4v16M12 12h8" /></svg>
+          </button>
+          <button id="sound" aria-label="サウンド" title="サウンド">
+            <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" /><path id="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" /></svg>
+          </button>
+          <button id="restart" aria-label="新しいゲーム" title="新しいゲーム">
+            <svg viewBox="0 0 24 24"><path d="M4 4v6h6M20 20v-6h-6" /><path d="M20 10a8 8 0 0 0-14-3M4 14a8 8 0 0 0 14 3" /></svg>
+          </button>
+        </div>
+      </header>
+      <main id="stage"><canvas id="cv"></canvas></main>
+    </div>
+    <div id="modal" hidden><div class="sheet" role="dialog" aria-modal="true"></div></div>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
