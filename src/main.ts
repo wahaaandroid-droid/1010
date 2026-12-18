@@ -157,14 +157,14 @@ function commit(slot: number, r: number, c: number) {
     const words = ["", "", "ナイス!", "グレート!", "すごい!!", "アメイジング!!", "レジェンド!!!"];
     const text = res.perfect ? "パーフェクト!!" : words[Math.min(n, 6)];
     const sub = res.combo >= 2 ? `コンボ ×${res.combo}` : "";
-    if (text || sub) banner = { text: text || sub, sub: text ? sub : "", t0: now, color: res.perfect ? "#ffd60a" : colorOf(SHAPE_BY_ID.get(state.hand.find(Boolean) ?? "dot")?.color ?? 5) };
+    if (text || sub) banner = { text: text || sub, sub: text ? sub : "", t0: now, color: res.perfect ? "#ff7a00" : colorOf(SHAPE_BY_ID.get(state.hand.find(Boolean) ?? "dot")?.color ?? 5) };
     if (res.perfect) {
       sfx.perfect();
       for (let i = 0; i < 6; i++) setTimeout(() => burst(W / 2, by + (N * cs) / 2, colorOf(1 + (i % 7)), 40, 0, 1.6), i * 90);
     }
   } else { sfx.drop(); navigator.vibrate?.(8); }
 
-  floaters.push({ x: bx + cx * cs, y: by + cy * cs, text: `+${res.gained}`, t0: now, color: n > 0 ? "#ffd60a" : theme.text, size: n > 0 ? cs * 0.9 : cs * 0.6 });
+  floaters.push({ x: bx + cx * cs, y: by + cy * cs, text: `+${res.gained}`, t0: now, color: n > 0 ? "#ff7a00" : theme.text, size: n > 0 ? cs * 0.9 : cs * 0.6 });
   if (res.dealt) handAt = now + 120;
 
   if (state.score > save.best) { if (save.best > 0) newRecord = true; save.best = state.score; }
@@ -240,20 +240,24 @@ $("restart").onclick = () => {
 window.addEventListener("keydown", (e) => { if (e.key === "z" || e.key === "Z") undo(); });
 
 /* ───────────── drawing ───────────── */
+const FONT = '"Fredoka","Zen Maru Gothic",ui-rounded,system-ui,sans-serif';
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 const backOut = (t: number) => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2);
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
 function block(x: number, y: number, s: number, color: string, alpha = 1, white = 0) {
-  const g = Math.max(1, s * 0.05), w = s - g * 2, r = w * 0.22;
+  const g = Math.max(1, s * 0.04), w = s - g * 2, r = w * 0.3, depth = w * 0.13, fh = w - depth;
   ctx.globalAlpha = alpha;
-  const grad = ctx.createLinearGradient(0, y, 0, y + s);
-  grad.addColorStop(0, shade(color, 0.28)); grad.addColorStop(1, shade(color, -0.12));
+  ctx.fillStyle = shade(color, -0.32); // chunky 3D base
+  ctx.beginPath(); ctx.roundRect(x + g, y + g + depth, w, fh, r); ctx.fill();
+  const grad = ctx.createLinearGradient(0, y, 0, y + fh);
+  grad.addColorStop(0, shade(color, 0.35)); grad.addColorStop(0.55, color); grad.addColorStop(1, shade(color, -0.06));
   ctx.fillStyle = grad;
-  ctx.beginPath(); ctx.roundRect(x + g, y + g, w, w, r); ctx.fill();
-  ctx.fillStyle = "rgba(255,255,255,0.22)";
-  ctx.beginPath(); ctx.roundRect(x + g + w * 0.1, y + g + w * 0.08, w * 0.8, w * 0.22, r * 0.6); ctx.fill();
-  if (white > 0) { ctx.fillStyle = `rgba(255,255,255,${white})`; ctx.beginPath(); ctx.roundRect(x + g, y + g, w, w, r); ctx.fill(); }
+  ctx.beginPath(); ctx.roundRect(x + g, y + g, w, fh, r); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,0.55)"; // glossy highlight
+  ctx.beginPath(); ctx.roundRect(x + g + w * 0.14, y + g + fh * 0.12, w * 0.46, fh * 0.14, fh * 0.07); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + g + w * 0.74, y + g + fh * 0.19, fh * 0.07, 0, 7); ctx.fill();
+  if (white > 0) { ctx.fillStyle = `rgba(255,255,255,${white})`; ctx.beginPath(); ctx.roundRect(x + g, y + g, w, fh, r); ctx.fill(); }
   ctx.globalAlpha = 1;
 }
 
@@ -269,8 +273,13 @@ function render(now: number, dt: number) {
   if (shake > 0.2) { ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake); shake *= Math.pow(0.001, dt); } else shake = 0;
 
   // board
-  ctx.fillStyle = theme.boardBg;
-  ctx.beginPath(); ctx.roundRect(bx - 6, by - 6, N * cs + 12, N * cs + 12, 16); ctx.fill();
+  ctx.save();
+  ctx.shadowColor = "rgba(60,30,120,0.25)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
+  ctx.fillStyle = theme.boardBg; ctx.strokeStyle = theme.boardEdge; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.roundRect(bx - 8, by - 8, N * cs + 16, N * cs + 16, 24); ctx.fill(); ctx.restore();
+  // tray panel
+  ctx.fillStyle = theme.trayBg;
+  ctx.beginPath(); ctx.roundRect(bx - 8, trayCy - trayH / 2 - cs * 0.15, N * cs + 16, trayH + cs * 0.3, 24); ctx.fill();
   const hiliteRows = new Set<number>(), hiliteCols = new Set<number>();
   if (drag && target) { const p = previewLines(state.grid, drag.shape, target.r, target.c); p.rows.forEach((r) => hiliteRows.add(r)); p.cols.forEach((c) => hiliteCols.add(c)); }
 
@@ -278,8 +287,9 @@ function render(now: number, dt: number) {
     const x = bx + c * cs, y = by + r * cs, v = state.grid[idx(r, c)];
     const hl = hiliteRows.has(r) || hiliteCols.has(c);
     if (!v) {
-      ctx.fillStyle = theme.cell; ctx.beginPath(); ctx.roundRect(x + 2, y + 2, cs - 4, cs - 4, cs * 0.2); ctx.fill();
-      if (hl && drag) { ctx.globalAlpha = 0.25 + 0.15 * Math.sin(now / 90); ctx.fillStyle = theme.colors[drag.shape.color]; ctx.beginPath(); ctx.roundRect(x + 2, y + 2, cs - 4, cs - 4, cs * 0.2); ctx.fill(); ctx.globalAlpha = 1; }
+      ctx.fillStyle = theme.cell; ctx.beginPath(); ctx.roundRect(x + 2, y + 2, cs - 4, cs - 4, cs * 0.28); ctx.fill();
+      ctx.fillStyle = theme.cellShine; ctx.beginPath(); ctx.roundRect(x + 5, y + cs - 6, cs - 10, 2, 1); ctx.fill();
+      if (hl && drag) { ctx.globalAlpha = 0.25 + 0.15 * Math.sin(now / 90); ctx.fillStyle = theme.colors[drag.shape.color]; ctx.beginPath(); ctx.roundRect(x + 2, y + 2, cs - 4, cs - 4, cs * 0.28); ctx.fill(); ctx.globalAlpha = 1; }
     } else {
       const pt = pops.get(idx(r, c));
       let sc = 1;
@@ -307,7 +317,7 @@ function render(now: number, dt: number) {
   }
 
   // game over dim
-  if (state.over && overAt) { ctx.fillStyle = `rgba(0,0,0,${clamp01((now - overAt) / 800) * 0.45})`; ctx.beginPath(); ctx.roundRect(bx - 6, by - 6, N * cs + 12, N * cs + 12, 16); ctx.fill(); }
+  if (state.over && overAt) { ctx.fillStyle = `rgba(0,0,0,${clamp01((now - overAt) / 800) * 0.45})`; ctx.beginPath(); ctx.roundRect(bx - 8, by - 8, N * cs + 16, N * cs + 16, 24); ctx.fill(); }
 
   // tray
   for (let i = 0; i < 3; i++) {
@@ -330,7 +340,7 @@ function render(now: number, dt: number) {
   if (drag) {
     const c = dragCenter(drag), k = Math.min(1, dt * 32);
     drag.dx += (c.x - drag.dx) * k; drag.dy += (c.y - drag.dy) * k; drag.size += (cs - drag.size) * Math.min(1, dt * 22);
-    ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
+    ctx.save(); ctx.shadowColor = "rgba(40,20,90,0.4)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
     piece(drag.shape, drag.dx, drag.dy, drag.size);
     ctx.restore();
   }
@@ -350,8 +360,8 @@ function render(now: number, dt: number) {
   for (let i = floaters.length - 1; i >= 0; i--) {
     const f = floaters[i], p = (now - f.t0) / 900;
     if (p >= 1) { floaters.splice(i, 1); continue; }
-    ctx.globalAlpha = 1 - p * p; ctx.font = `900 ${f.size}px ui-rounded, system-ui, sans-serif`;
-    ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.strokeText(f.text, f.x, f.y - ease(p) * cs * 1.5);
+    ctx.globalAlpha = 1 - p * p; ctx.font = `900 ${f.size}px ${FONT}`;
+    ctx.lineWidth = 5; ctx.lineJoin = "round"; ctx.strokeStyle = theme.stroke; ctx.strokeText(f.text, f.x, f.y - ease(p) * cs * 1.5);
     ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y - ease(p) * cs * 1.5); ctx.globalAlpha = 1;
   }
 
@@ -362,9 +372,9 @@ function render(now: number, dt: number) {
     else {
       const s = backOut(clamp01(p * 5)) * (p > 0.75 ? 1 - (p - 0.75) * 2 : 1);
       ctx.save(); ctx.translate(W / 2, by + N * cs * 0.4); ctx.scale(Math.max(0.01, s), Math.max(0.01, s)); ctx.globalAlpha = p > 0.75 ? 1 - (p - 0.75) * 4 : 1;
-      ctx.font = `900 ${cs * 1.45}px ui-rounded, system-ui, sans-serif`; ctx.lineJoin = "round"; ctx.lineWidth = cs * 0.3; ctx.strokeStyle = "rgba(10,10,30,0.7)";
+      ctx.font = `900 ${cs * 1.45}px ${FONT}`; ctx.lineJoin = "round"; ctx.lineWidth = cs * 0.34; ctx.strokeStyle = theme.stroke;
       ctx.strokeText(banner.text, 0, 0); ctx.fillStyle = banner.color; ctx.fillText(banner.text, 0, 0);
-      if (banner.sub) { ctx.font = `800 ${cs * 0.8}px ui-rounded, system-ui, sans-serif`; ctx.lineWidth = cs * 0.2; ctx.strokeText(banner.sub, 0, cs * 1.15); ctx.fillStyle = "#fff"; ctx.fillText(banner.sub, 0, cs * 1.15); }
+      if (banner.sub) { ctx.font = `800 ${cs * 0.8}px ${FONT}`; ctx.lineWidth = cs * 0.2; ctx.strokeText(banner.sub, 0, cs * 1.15); ctx.fillStyle = theme.text; ctx.fillText(banner.sub, 0, cs * 1.15); }
       ctx.restore();
     }
   }
@@ -380,6 +390,15 @@ function frame(now: number) {
 }
 
 /* ───────────── boot ───────────── */
+(function makeBg() {
+  const bg = $("bg");
+  for (let i = 0; i < 16; i++) {
+    const d = document.createElement("i");
+    const s = 28 + Math.random() * 90;
+    d.style.cssText = `width:${s}px;height:${s}px;left:${Math.random() * 100}%;top:${Math.random() * 100}%;--c:var(--s${1 + (i % 4)});border-radius:${i % 3 === 0 ? "50%" : "28%"};animation-duration:${14 + Math.random() * 16}s;animation-delay:${-Math.random() * 20}s`;
+    bg.appendChild(d);
+  }
+})();
 applyTheme(); syncSound(); updateFits(); hud();
 new ResizeObserver(layout).observe(stage);
 window.addEventListener("orientationchange", () => setTimeout(layout, 200));
