@@ -23,7 +23,7 @@ const stage = $("stage");
 const scoreEl = $("score"), bestEl = $("best"), undoBtn = $<HTMLButtonElement>("undo"), undoN = $("undoN");
 const modalEl = $("modal");
 const sfx = new Sfx();
-const bgm = new Bgm([`${import.meta.env.BASE_URL}bgm/block-party-01.m4a`, `${import.meta.env.BASE_URL}bgm/block-party-02.m4a`]);
+const bgm = new Bgm([`${import.meta.env.BASE_URL}bgm/block-party-01.m4a?v=2`, `${import.meta.env.BASE_URL}bgm/block-party-02.m4a?v=2`]);
 const applyAudio = () => { sfx.enabled = save.audio < 2; bgm.set(save.audio === 0 && audioUnlocked); };
 let audioUnlocked = false;
 /** iOS only allows audio after a user gesture. */
