@@ -57,7 +57,7 @@ export class Bgm {
   private i = 0;
   private wanted = false; // user wants music (mode) AND has interacted
   private started = false;
-  volume = 0.45;
+  volume = 1; // level is baked into the files: iOS Safari ignores element.volume
 
   constructor(urls: string[]) {
     this.els = urls.map((u) => {
