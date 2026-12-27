@@ -29,7 +29,9 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .tools button:disabled { opacity:.45; filter:saturate(.5); }
 .tools svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
 .tools i { position:absolute; right:-5px; top:-6px; font-style:normal; font-size:11px; font-weight:700; background:#fff; color:#e0386a; border:2px solid #e0386a; min-width:19px; height:19px; border-radius:10px; display:grid; place-items:center; }
-.off #wave { display:none; }
+#slash { display:none; } .off #wave, .off #slash { display:none; } .off #slash { display:block; } .nomusic #wave { opacity:.45; }
+#toast { position:fixed; left:50%; top:calc(max(10px,env(safe-area-inset-top)) + 64px); transform:translate(-50%,-8px); background:#fff; color:#3b2a6b; padding:8px 18px; border-radius:99px; font-size:14px; box-shadow:0 4px 0 var(--card-edge); opacity:0; pointer-events:none; transition:.25s; z-index:20; }
+#toast.show { opacity:1; transform:translate(-50%,0); }
 #stage { flex:1; min-height:0; position:relative; }
 #cv { position:absolute; inset:0; width:100%; height:100%; touch-action:none; display:block; }
 #modal { position:fixed; inset:0; background:rgba(60,30,120,.35); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); display:grid; place-items:center; padding:20px; z-index:10; animation:fade .25s; }

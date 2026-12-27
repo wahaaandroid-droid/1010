@@ -1,15 +1,17 @@
 import "./style.css";
 import { N, SHAPE_BY_ID, State, Shape, applyMove, canPlace, fitsAnywhere, idx, newState, previewLines, MoveResult } from "./game";
-import { Sfx } from "./audio";
+import { Bgm, Sfx } from "./audio";
 import { THEMES, shade } from "./themes";
 
 /* ───────────── persistence ───────────── */
 const KEY = "tenten.v2";
-interface Save { state: State | null; best: number; theme: number; sound: boolean; seen: boolean }
+interface Save { state: State | null; best: number; theme: number; sound: boolean; audio: number; seen: boolean }
 function load(): Save {
-  try { return { state: null, best: 0, theme: 0, sound: true, seen: false, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; }
-  catch { return { state: null, best: 0, theme: 0, sound: true, seen: false }; }
+  try { return migrate({ state: null, best: 0, theme: 0, sound: true, audio: 0, seen: false, ...JSON.parse(localStorage.getItem(KEY) || "{}") }); }
+  catch { return { state: null, best: 0, theme: 0, sound: true, audio: 0, seen: false }; }
 }
+/** audio: 0 = BGM + SE, 1 = SE only, 2 = mute. Old saves only had a sound boolean. */
+function migrate(s: Save): Save { if (s.sound === false && s.audio === 0) s.audio = 2; return s; }
 const save = load();
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...save, state: state.over ? null : state })); } catch { /* private mode */ } };
 
@@ -21,7 +23,12 @@ const stage = $("stage");
 const scoreEl = $("score"), bestEl = $("best"), undoBtn = $<HTMLButtonElement>("undo"), undoN = $("undoN");
 const modalEl = $("modal");
 const sfx = new Sfx();
-sfx.enabled = save.sound;
+const bgm = new Bgm([`${import.meta.env.BASE_URL}bgm/block-party-01.m4a`, `${import.meta.env.BASE_URL}bgm/block-party-02.m4a`]);
+const applyAudio = () => { sfx.enabled = save.audio < 2; bgm.set(save.audio === 0 && audioUnlocked); };
+let audioUnlocked = false;
+/** iOS only allows audio after a user gesture. */
+function unlockAudio() { sfx.unlock(); audioUnlocked = true; applyAudio(); } // idempotent: also retries BGM if a first attempt was blocked
+for (const ev of ["touchend", "click"]) document.addEventListener(ev, unlockAudio, { capture: true });
 
 /* ───────────── state ───────────── */
 let state: State = save.state && !save.state.over && save.state.hand.every((h) => h === null || SHAPE_BY_ID.has(h)) ? save.state : newState();
@@ -95,7 +102,7 @@ function findTarget(d: Drag) {
 }
 
 cv.addEventListener("pointerdown", (e) => {
-  sfx.unlock();
+  unlockAudio();
   if (drag || !modalEl.hidden) return;
   const rect = cv.getBoundingClientRect();
   const x = e.clientX - rect.left, y = e.clientY - rect.top;
@@ -201,7 +208,7 @@ function hud() {
 function showModal(html: string, buttons: { label: string; primary?: boolean; fn: () => void }[]) {
   const sheet = modalEl.firstElementChild as HTMLElement;
   sheet.innerHTML = html + `<div class="btns">${buttons.map((b, i) => `<button data-i="${i}" class="${b.primary ? "primary" : ""}">${b.label}</button>`).join("")}</div>`;
-  sheet.querySelectorAll("button").forEach((el) => el.addEventListener("click", () => { sfx.unlock(); buttons[+(el as HTMLElement).dataset.i!].fn(); }));
+  sheet.querySelectorAll("button").forEach((el) => el.addEventListener("click", () => { unlockAudio(); buttons[+(el as HTMLElement).dataset.i!].fn(); }));
   modalEl.hidden = false;
 }
 const closeModal = () => { modalEl.hidden = true; };
@@ -229,10 +236,18 @@ function applyTheme() {
   document.querySelector('meta[name="theme-color"]')!.setAttribute("content", theme.themeColor);
 }
 undoBtn.onclick = undo;
-$("theme").onclick = () => { sfx.unlock(); const i = (THEMES.indexOf(theme) + 1) % THEMES.length; theme = THEMES[i]; save.theme = i; applyTheme(); persist(); };
+$("theme").onclick = () => { unlockAudio(); const i = (THEMES.indexOf(theme) + 1) % THEMES.length; theme = THEMES[i]; save.theme = i; applyTheme(); persist(); };
 const soundBtn = $("sound");
-const syncSound = () => soundBtn.classList.toggle("off", !sfx.enabled);
-soundBtn.onclick = () => { sfx.unlock(); sfx.enabled = !sfx.enabled; save.sound = sfx.enabled; syncSound(); persist(); if (sfx.enabled) sfx.pick(); };
+const AUDIO_LABELS = ["BGM + 効果音", "効果音のみ", "ミュート"];
+const syncSound = () => { soundBtn.classList.toggle("off", save.audio === 2); soundBtn.classList.toggle("nomusic", save.audio === 1); };
+const toast = $("toast"); let toastTimer = 0;
+function showToast(msg: string) { toast.textContent = msg; toast.classList.add("show"); clearTimeout(toastTimer); toastTimer = window.setTimeout(() => toast.classList.remove("show"), 1400); }
+soundBtn.onclick = () => {
+  unlockAudio();
+  save.audio = (save.audio + 1) % 3; save.sound = save.audio < 2;
+  applyAudio(); syncSound(); persist(); showToast(AUDIO_LABELS[save.audio]);
+  if (save.audio < 2) sfx.pick();
+};
 $("restart").onclick = () => {
   if (state.moves === 0 || state.over) return newGame();
   showModal("<h2>新しいゲーム?</h2><p>いまのゲームは破棄されます</p>", [{ label: "キャンセル", fn: closeModal }, { label: "はじめる", primary: true, fn: newGame }]);
@@ -399,7 +414,7 @@ function frame(now: number) {
     bg.appendChild(d);
   }
 })();
-applyTheme(); syncSound(); updateFits(); hud();
+applyTheme(); applyAudio(); syncSound(); updateFits(); hud();
 new ResizeObserver(layout).observe(stage);
 window.addEventListener("orientationchange", () => setTimeout(layout, 200));
 layout();

@@ -50,3 +50,60 @@ export class Sfx {
   perfect() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => this.tone(f, i * 0.08, 0.5, "triangle", 0.25)); }
   over() { [392, 330, 262, 196].forEach((f, i) => this.tone(f, i * 0.18, 0.4, "sawtooth", 0.12, f * 0.9)); }
 }
+
+/** Background music: plays the tracks one after another, forever. */
+export class Bgm {
+  private els: HTMLAudioElement[];
+  private i = 0;
+  private wanted = false; // user wants music (mode) AND has interacted
+  private started = false;
+  volume = 0.45;
+
+  constructor(urls: string[]) {
+    this.els = urls.map((u) => {
+      const a = new Audio();
+      a.src = u;
+      a.preload = "auto";
+      a.volume = this.volume;
+      a.setAttribute("playsinline", "");
+      a.addEventListener("ended", () => this.next());
+      return a;
+    });
+    // iOS pauses audio when the tab is hidden / screen locks; resume when back.
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) this.cur.pause();
+      else if (this.wanted && this.started) this.play();
+    });
+  }
+
+  private get cur() { return this.els[this.i]; }
+
+  private play() {
+    const a = this.cur;
+    a.volume = 0;
+    void a.play().then(() => this.fadeIn(a)).catch(() => { this.started = false; }); // blocked until next gesture
+  }
+
+  private fadeIn(a: HTMLAudioElement) {
+    const t0 = performance.now();
+    const step = () => {
+      const k = Math.min(1, (performance.now() - t0) / 1200);
+      a.volume = this.volume * k;
+      if (k < 1 && !a.paused) requestAnimationFrame(step);
+    };
+    step();
+  }
+
+  private next() {
+    this.i = (this.i + 1) % this.els.length;
+    this.cur.currentTime = 0;
+    if (this.wanted) this.play();
+  }
+
+  /** Call from a user gesture. */
+  set(on: boolean) {
+    this.wanted = on;
+    if (!on) { this.cur.pause(); return; }
+    if (this.cur.paused) { this.started = true; this.play(); }
+  }
+}
